@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Dragon Boss Fight</title>
+
+<style>
+
+body{
+margin:0;
+background:#000;
+color:white;
+text-align:center;
+font-family:Arial;
+}
+
+canvas{
+background:#111;
+display:block;
+margin:auto;
+border:3px solid white;
+}
+
+#info{
+margin:10px;
+font-size:20px;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>🐉 Dragon Boss Fight</h1>
+<div id="info">Player HP: 100 | Dragon HP: 200</div>
+
+<canvas id="game" width="800" height="400"></canvas>
+
+<script>
+
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+let player = {
+x:100,
+y:260,
+width:40,
+height:60,
+hp:100,
+attack:false
+};
+
+let dragon = {
+x:600,
+y:220,
+width:120,
+height:100,
+hp:200
+};
+
+let fireballs = [];
+let keys = {};
+
+document.addEventListener("keydown", e => keys[e.key] = true);
+document.addEventListener("keyup", e => keys[e.key] = false);
+
+document.addEventListener("keydown", function(e){
+
+if(e.code === "Space"){
+
+player.attack = true;
+
+setTimeout(()=>{
+player.attack = false;
+},200);
+
+}
+
+});
+
+function spawnFire(){
+
+fireballs.push({
+x:dragon.x,
+y:dragon.y+40,
+radius:10
+});
+
+}
+
+setInterval(spawnFire,1500);
+
+function update(){
+
+if(keys["a"] && player.x > 0){
+player.x -= 5;
+}
+
+if(keys["d"] && player.x < canvas.width-player.width){
+player.x += 5;
+}
+
+fireballs.forEach((f,i)=>{
+
+f.x -= 5;
+
+if(
+f.x < player.x + player.width &&
+f.x > player.x &&
+f.y > player.y &&
+f.y < player.y + player.height
+){
+
+player.hp -= 10;
+fireballs.splice(i,1);
+
+}
+
+if(f.x < 0){
+fireballs.splice(i,1);
+}
+
+});
+
+let dist = Math.abs(player.x - dragon.x);
+
+if(player.attack && dist < 120){
+dragon.hp -= 10;
+}
+
+document.getElementById("info").innerText =
+"Player HP: " + player.hp + " | Dragon HP: " + dragon.hp;
+
+if(player.hp <= 0){
+alert("Game Over! Dragon Wins!");
+location.reload();
+}
+
+if(dragon.hp <= 0){
+alert("You Defeated the Dragon! 🐉");
+location.reload();
+}
+
+}
+
+function draw(){
+
+ctx.clearRect(0,0,canvas.width,canvas.height);
+
+ctx.fillStyle="cyan";
+ctx.fillRect(player.x,player.y,player.width,player.height);
+
+ctx.fillStyle="red";
+ctx.fillRect(dragon.x,dragon.y,dragon.width,dragon.height);
+
+if(player.attack){
+
+ctx.strokeStyle="yellow";
+ctx.lineWidth=5;
+
+ctx.beginPath();
+ctx.moveTo(player.x+40,player.y+20);
+ctx.lineTo(player.x+90,player.y+20);
+ctx.stroke();
+
+}
+
+ctx.fillStyle="orange";
+
+fireballs.forEach(f=>{
+
+ctx.beginPath();
+ctx.arc(f.x,f.y,f.radius,0,Math.PI*2);
+ctx.fill();
+
+});
+
+}
+
+function gameLoop(){
+
+update();
+draw();
+requestAnimationFrame(gameLoop);
+
+}
+
+gameLoop();
+
+</script>
+
+</body>
+</html>
